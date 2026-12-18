@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Tarot · 每日塔罗占卜</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cosmic-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="starfield"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand" id="brandHome" title="返回首页">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="32" height="32">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+            <polygon points="32,6 37,24 55,19 40,32 55,45 37,40 32,58 27,40 9,45 24,32 9,19 27,24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="32" cy="32" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Daily Tarot</h1>
+          <p class="brand-sub">抽牌 · 觉察 · 自我反思</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="ghost-btn" id="historyBtn" type="button">
+          <span>📜</span>
+          <span>历史记录</span>
+          <span class="badge-count" id="historyCount">0</span>
+        </button>
+        <button class="ghost-btn" id="aiSettingsBtn" type="button" title="可选：接入 Gemini API 深度解牌">
+          <span>✨</span>
+          <span>AI 解牌设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 步骤指示器 -->
+    <nav class="stepper" aria-label="占卜步骤">
+      <div class="step-item active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-label">设定问题</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-label">洗牌抽牌</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-label">专属解读</span>
+      </div>
+    </nav>
+
+    <!-- 第一步：提问与牌阵选择 -->
+    <main>
+      <section class="panel view active" id="step1View">
+        <div class="hero-copy">
+          <div class="eyebrow">DAILY TAROT · INTERACTIVE SPREAD</div>
+          <h2>静下心来，写下你此刻想看清的问题</h2>
+          <p>选择关注领域与牌阵，亲手抽取属于你的塔罗牌，查看正逆位释义、综合解读与实用反思。</p>
+        </div>
+
+        <div class="topic-row" id="topicRow">
+          <!-- JS 渲染快捷主题 -->
+        </div>
+
+        <div class="input-card">
+          <label for="questionInput" class="input-label">你的问题（留空则默认探索「今日生活与前路」）</label>
+          <textarea
+            id="questionInput"
+            rows="3"
+            maxlength="200"
+            placeholder="例如：我想看清当下的生活状态，以及接下来最值得把握的方向..."
+          ></textarea>
+          <div class="input-footer">
+            <div class="spread-selector" id="spreadSelector">
+              <!-- JS 渲染牌阵选项 -->
+            </div>
+            <button class="primary-btn" id="startDrawBtn" type="button">
+              <span>开始洗牌抽牌</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二步：交互式洗牌与手动抽牌 -->
+      <section class="panel view" id="step2View">
+        <div class="draw-header">
+          <div class="draw-question-pill" id="activeQuestionDisplay"></div>
+          <h2 id="drawInstruction">默念你的问题，从牌阵中亲手抽取 3 张牌</h2>
+          <p class="draw-sub" id="drawProgressText">已抽取 0 / 3 张</p>
+        </div>
+
+        <!-- 牌位卡槽 -->
+        <div class="slots-grid" id="slotsGrid">
+          <!-- JS 渲染 1 或 3 个卡槽 -->
+        </div>
+
+        <!-- 扇形牌堆 -->
+        <div class="deck-stage" id="deckStage">
+          <div class="deck-fan" id="deckFan">
+            <!-- JS 渲染 22 张可点击卡牌背面 -->
+          </div>
+          <div class="deck-controls">
+            <button class="ghost-btn" id="shuffleBtn" type="button">✦ 重新洗牌</button>
+            <button class="ghost-btn" id="autoPickBtn" type="button">✦ 随缘代抽</button>
+            <button class="ghost-btn" id="backToStep1Btn" type="button">← 修改问题</button>
+          </div>
+        </div>
+
+        <!-- 抽满后的查看解读按钮 -->
+        <div class="reveal-bar hidden" id="revealBar">
+          <button class="primary-btn pulse" id="goReadingBtn" type="button">
+            <span>进入专属解读视图</span>
+            <span class="btn-arrow">✦</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 第三步：专属解读视图 -->
+      <section class="panel view" id="step3View">
+        <div class="reading-header">
+          <div>
+            <div class="eyebrow" id="readingMeta">三牌阵 · 过去 / 现在 / 未来</div>
+            <h2 class="reading-question" id="readingQuestionTitle"></h2>
+          </div>
+          <div class="reading-actions">
+            <button class="ghost-btn" id="copyReadingBtn" type="button">📋 复制解读</button>
+            <button class="primary-btn small" id="newReadingBtn" type="button">✦ 开启新一轮抽牌</button>
+          </div>
+        </div>
+
+        <!-- 抽出的牌面总览 -->
+        <div class="reading-cards-row" id="readingCardsRow">
+          <!-- JS 渲染 -->
+        </div>
+
+        <!-- 综合解读与反思 -->
+        <div class="synthesis-grid">
+          <article class="glass-card overall-card">
+            <div class="card-section-title">
+              <span class="gold-dot">✦</span>
+              <h3>综合解读 · Overall Interpretation</h3>
+            </div>
+            <div class="overall-body" id="overallBody"></div>
+            <div class="element-tags" id="elementTags"></div>
+          </article>
+
+          <article class="glass-card reflection-card">
+            <div class="card-section-title">
+              <span class="gold-dot">☽</span>
+              <h3>实用反思与行动建议 · Practical Reflection</h3>
+            </div>
+            <ul class="action-list" id="actionList"></ul>
+            <div class="deep-question-box">
+              <span class="dq-label">今日自省提问</span>
+              <p id="deepQuestionText"></p>
+            </div>
+          </article>
+        </div>
+
+        <!-- 可选：AI 深度解牌区 -->
+        <section class="glass-card ai-card" id="aiReadingSection">
+          <div class="ai-card-head">
+            <div>
+              <h3>✨ AI 定制深度解牌（纯前端直连 · 无需服务器）</h3>
+              <p class="muted">内置专业牌义引擎已为你生成上方完整解读；如需结合你问题细节的个性化长篇解牌，可填入自己的 Gemini API Key 直接调用。</p>
+            </div>
+            <button class="primary-btn small" id="triggerAiBtn" type="button">生成 AI 深度解牌</button>
+          </div>
+          <div class="ai-output hidden" id="aiOutput"></div>
+        </section>
+
+        <!-- 单牌逐张详解 -->
+        <div class="detail-section">
+          <h3 class="section-heading">逐牌深度释义</h3>
+          <div class="detail-cards-list" id="detailCardsList">
+            <!-- JS 渲染 -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>解读仅供娱乐与自我反思，不构成确定性预测或专业建议。</p>
+      <p class="footer-sub">纯静态零服务器版本 · 所有抽牌与历史记录均保存在本地浏览器</p>
+    </footer>
+  </div>
+
+  <!-- 历史记录弹窗 -->
+  <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="historyModalTitle">📜 本地占卜记录</h3>
+        <button class="icon-close" data-close-modal="historyModal" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="historyList"></div>
+      <div class="modal-foot">
+        <button class="ghost-btn danger" id="clearHistoryBtn" type="button">清空记录</button>
+        <button class="ghost-btn" data-close-modal="historyModal" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI API Key 设置弹窗 -->
+  <div class="modal-backdrop hidden" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="aiModalTitle">✨ AI 深度解牌设置（可选）</h3>
+        <button class="icon-close" data-close-modal="aiModal" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">不填也能 100% 离线使用全部抽牌与综合解读功能。如果你有 Google AI Studio 的 Gemini API Key，填在下面后可在解读页一键生成个性化深度解牌。Key 仅保存在你的浏览器本地（localStorage），不会上传到任何第三方服务器。</p>
+        <div class="form-group">
+          <label for="apiKeyInput">Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="modelSelect">模型选择</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推荐 · 快速稳定）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（更深入细致）</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="ghost-btn danger" id="clearApiKeyBtn" type="button">清除 Key</button>
+        <button class="primary-btn small" id="saveApiKeyBtn" type="button">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="tarot-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
